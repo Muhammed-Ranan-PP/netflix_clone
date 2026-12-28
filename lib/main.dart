@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:netflix_clone/service/movie_service.dart';
 
 void main() {
+  MovieService().fetchPopularMovies();
   runApp(const MyApp());
 }
 
