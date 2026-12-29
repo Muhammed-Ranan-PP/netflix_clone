@@ -1,3 +1,5 @@
+import 'package:netflix_clone/features/movies/domain/entities/movie.dart';
+
 class MovieModel {
   int id;
   String title;
@@ -26,4 +28,15 @@ class MovieModel {
       releaseDate: json['release_date'] ?? '',
     );
   }
+  Movie toEntity(){
+    return Movie(
+      id: id,
+       title: title,
+        overview: overview,
+         posterPath: posterPath,
+          backdropPath: backdropPath,
+           voteAverage: voteAverage,
+            releaseDate: releaseDate);
+  }
 }
+
