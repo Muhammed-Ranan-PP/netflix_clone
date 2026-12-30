@@ -24,5 +24,12 @@ Future<List<Movie>> getTopRatedMovies() async {
 
   return models.map((movie) => movie.toEntity()).toList();
 }
+@override
+Future<List<Movie>>searchMovies(String query)async{
+  final models = await remoteDatasource.searchMovies(query);
+   return models.map((movie){
+    return movie.toEntity();
+   }).toList();
+}
   
 }

@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:netflix_clone/core/injection.dart';
+import 'package:netflix_clone/core/routes/app_routes.dart';
 import 'package:netflix_clone/features/movies/presentation/bloc/movie_bloc.dart';
-import 'package:netflix_clone/features/movies/presentation/bloc/screens/home_screen.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
-void main() {
+Future<void> main() async {
+  await Hive.initFlutter();
+  await Hive.openBox('watchlist');
   final movieBloc = initDependencies();
-
   runApp(MyApp(movieBloc: movieBloc));
 }
 
@@ -21,7 +23,8 @@ class MyApp extends StatelessWidget {
       create: (context) => movieBloc,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: HomeScreen(),
+        initialRoute: AppRoutes.home,
+        routes: AppRoutes.routes,
       ),
     );
   }
