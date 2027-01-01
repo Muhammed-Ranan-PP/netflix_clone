@@ -22,3 +22,5 @@ class RemoveFromWatchList extends MovieEvent {
   final int movieId;
   RemoveFromWatchList(this.movieId);
 }
+
+class ClearSearch extends MovieEvent {}

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:netflix_clone/features/movies/presentation/bloc/movie_bloc.dart';
@@ -6,10 +7,38 @@ import 'package:netflix_clone/features/movies/presentation/bloc/movie_state.dart
 import 'package:netflix_clone/core/routes/app_routes.dart';
 import 'package:netflix_clone/features/movies/domain/entities/movie.dart';
 
-class SearchScreen extends StatelessWidget {
-  SearchScreen({super.key});
+class SearchScreen extends StatefulWidget {
+ const SearchScreen({super.key});
 
+  @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController searchController = TextEditingController();
+  Timer? debounce;
+
+  void searchMovies(String query) {
+    if (debounce?.isActive ?? false) {
+      debounce!.cancel();
+    }
+
+    if (query.trim().isEmpty) {
+      context.read<MovieBloc>().add(ClearSearch());
+      return;
+    }
+
+    debounce = Timer(Duration(milliseconds: 500), () {
+      context.read<MovieBloc>().add(SearchMovies(query.trim()));
+    });
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    debounce?.cancel();
+    super.dispose();
+  }
 
   Widget movieCard(Movie movie, BuildContext context) {
     return InkWell(
@@ -23,6 +52,14 @@ class SearchScreen extends StatelessWidget {
             height: 160,
             width: 110,
             fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                height: 160,
+                width: 110,
+                color: Colors.grey.shade900,
+                child: Icon(Icons.movie, color: Colors.grey),
+              );
+            },
           ),
 
           SizedBox(height: 5),
@@ -47,6 +84,7 @@ class SearchScreen extends StatelessWidget {
       backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.black,
+        iconTheme: IconThemeData(color: Colors.white),
         title: Text('Search Movies', style: TextStyle(color: Colors.white)),
       ),
       body: Column(
@@ -56,33 +94,39 @@ class SearchScreen extends StatelessWidget {
             child: TextField(
               controller: searchController,
               style: TextStyle(color: Colors.white),
+              onChanged: (value) {
+                searchMovies(value);
+              },
               decoration: InputDecoration(
                 hintText: 'Search movies...',
                 hintStyle: TextStyle(color: Colors.grey),
                 prefixIcon: Icon(Icons.search, color: Colors.white),
                 suffixIcon: IconButton(
                   onPressed: () {
-                    context.read<MovieBloc>().add(
-                      SearchMovies(searchController.text),
-                    );
+                    searchController.clear();
+
+                    if (debounce?.isActive ?? false) {
+                      debounce!.cancel();
+                    }
+
+                    context.read<MovieBloc>().add(ClearSearch());
                   },
-                  icon: Icon(Icons.arrow_forward, color: Colors.white),
+                  icon: Icon(Icons.close, color: Colors.white),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              onSubmitted: (value) {
-                context.read<MovieBloc>().add(SearchMovies(value));
-              },
             ),
           ),
+
           Expanded(
             child: BlocBuilder<MovieBloc, MovieState>(
               builder: (context, state) {
                 if (state is MovieSearchLoading) {
                   return Center(child: CircularProgressIndicator());
                 }
+
                 if (state is MovieSearchLoaded) {
                   if (state.searchResults.isEmpty) {
                     return Center(
@@ -92,8 +136,9 @@ class SearchScreen extends StatelessWidget {
                       ),
                     );
                   }
+
                   return GridView.builder(
-                    padding: const EdgeInsets.all(12),
+                    padding: EdgeInsets.all(12),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 3,
                       childAspectRatio: 0.55,
@@ -108,6 +153,7 @@ class SearchScreen extends StatelessWidget {
                     },
                   );
                 }
+
                 if (state is MovieSearchError) {
                   return Center(
                     child: Text(
@@ -116,6 +162,7 @@ class SearchScreen extends StatelessWidget {
                     ),
                   );
                 }
+
                 return Center(
                   child: Text(
                     'Search for your favourite movies',

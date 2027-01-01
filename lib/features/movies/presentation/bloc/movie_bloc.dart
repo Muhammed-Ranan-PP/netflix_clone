@@ -116,5 +116,8 @@ class MovieBloc extends Bloc<MovieEvent, MovieState> {
         emit(MovieSearchError(e.toString()));
       }
     }));
+    on<ClearSearch>((event, emit) {
+  emit(MovieInitial());
+});
   }
 }

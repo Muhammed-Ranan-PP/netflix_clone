@@ -16,12 +16,17 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   Widget movieCard(Movie movie) {
     return Container(
-      width: 120,
-      margin: EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade900,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      width: 135,
+      margin: EdgeInsets.only(right: 10, left: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           InkWell(
+            borderRadius: BorderRadius.circular(6),
             onTap: () {
               Navigator.pushNamed(
                 context,
@@ -29,32 +34,111 @@ class _HomeScreenState extends State<HomeScreen> {
                 arguments: movie,
               );
             },
-            child: Image.network(
-              'https://image.tmdb.org/t/p/w200${movie.posterPath}',
-              height: 140,
-              width: 120,
-              fit: BoxFit.cover,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: Colors.white12,
+                  width: 1,
+                )
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: Image.network(
+                  'https://image.tmdb.org/t/p/w200${movie.posterPath}',
+                  height: 175,
+                  width: 135,
+                  fit: BoxFit.cover,
+                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                    if(wasSynchronouslyLoaded){
+                      return child;
+                    }
+                    return AnimatedOpacity(
+                      opacity: frame == null ? 0 : 1,
+                       duration: Duration(milliseconds: 500),
+                       curve: Curves.easeIn,
+                       child: child,
+                       );
+                  },
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) {
+                      return child;
+                    }
+                    return SizedBox(
+                      height: 175,
+                      width: 135,
+                      child: Center(
+                        child: CircularProgressIndicator(color: Colors.red),
+                      ),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      height: 175,
+                      width: 135,
+                      color: Colors.grey.shade900,
+                      child: Icon(Icons.movie, color: Colors.grey, size: 35),
+                    );
+                  },
+                ),
+              ),
             ),
           ),
-          SizedBox(height: 5),
-          SizedBox(
-            width: 120,
-            child: Text(
-              movie.title,
-              style: TextStyle(color: Colors.white, fontSize: 12),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+          SizedBox(height: 7),
+          Text(
+            movie.title,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
+          SizedBox(height: 3),
+          Row(
+            children: [
+              Icon(Icons.star, color: Colors.amber, size: 14),
+              SizedBox(width: 4),
+              Text(
+                movie.voteAverage.toStringAsFixed(1),
+                style: TextStyle(color: Colors.grey, fontSize: 11),
+              ),
+              Spacer(),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: BoxConstraints(),
+                onPressed: () {
+                  context.read<MovieBloc>().add(AddToWatchList(movie));
+                },
+                icon: Icon(
+                  Icons.add_circle_outline,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 
-          IconButton(
-            padding: EdgeInsets.zero,
-            constraints: BoxConstraints(),
-            onPressed: () {
-              context.read<MovieBloc>().add(AddToWatchList(movie));
-            },
-            icon: Icon(Icons.add, color: Colors.white),
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.only(left: 15, right: 15, top: 18, bottom: 10),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
           ),
+          Spacer(),
+          Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 14),
         ],
       ),
     );
@@ -93,7 +177,35 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.search, color: Colors.white),
           ),
           IconButton(
-            onPressed: () {},
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    backgroundColor: Colors.grey.shade900,
+                    title: Text(
+                      'Profile',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    content: Text(
+                      'Welcome to Netflix!',
+                      style: TextStyle(color: Colors.white70),
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: Text(
+                          'Close',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              );
+            },
             icon: Icon(Icons.person, color: Colors.white),
           ),
           IconButton(
@@ -107,7 +219,12 @@ class _HomeScreenState extends State<HomeScreen> {
       body: BlocBuilder<MovieBloc, MovieState>(
         builder: (context, state) {
           if (state is MovieLoading) {
-            return Center(child: CircularProgressIndicator());
+            return Center(
+              child: CircularProgressIndicator(
+                color: Colors.red,
+                strokeWidth: 3,
+              ),
+            );
           }
           if (state is MovieLoaded) {
             return ListView(
@@ -118,66 +235,85 @@ class _HomeScreenState extends State<HomeScreen> {
                       Image.network(
                         'https://image.tmdb.org/t/p/w1280${state.popularMovies[0].backdropPath}',
                         width: double.infinity,
-                        fit: BoxFit.fitWidth,
+                        height: 480,
+                        fit: BoxFit.cover,
                       ),
-                      Positioned(
-                        bottom: 65,
-                        left: 15,
-                        child: Text(
-                          state.popularMovies[0].title,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
+                      Container(
+                        height: 480,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withOpacity(0.7),
+                              Colors.black,
+                            ],
                           ),
                         ),
                       ),
                       Positioned(
-                        bottom: 15,
+                        bottom: 30,
                         left: 15,
-                        child: Row(
+                        right: 15,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            ElevatedButton.icon(
-                              onPressed: () {},
-                              icon: Icon(Icons.play_arrow),
-                              label: Text('Play'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.white,
-                                foregroundColor: Colors.black,
+                            Text(
+                              state.popularMovies[0].title,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 28,
+                                fontWeight: FontWeight.bold,
                               ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            SizedBox(width: 10),
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                context.read<MovieBloc>().add(
-                                  AddToWatchList(state.popularMovies[0]),
-                                );
-                              },
-                              icon: Icon(Icons.add),
-                              label: Text('My List'),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.grey,
-                                foregroundColor: Colors.white,
-                              ),
+                            SizedBox(height: 15),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.movieDetails,
+                                        arguments: state.popularMovies[0],
+                                      );
+                                    },
+                                    icon: Icon(Icons.play_arrow),
+                                    label: Text("Play"),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      context.read<MovieBloc>().add(
+                                        AddToWatchList(state.popularMovies[0]),
+                                      );
+                                    },
+                                    label: Text("My List"),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.grey.shade800,
+                                      foregroundColor: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'Popular Movies',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                sectionTitle("Popular Movies"),
                 SizedBox(
-                  height: 220,
+                  height: 265,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.popularMovies.length,
@@ -187,19 +323,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
-                Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'Trending Movies',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                sectionTitle('Trending Now'),
                 SizedBox(
-                  height: 220,
+                  height: 265,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.trendingMovies.length,
@@ -209,19 +335,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     },
                   ),
                 ),
-                Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'Top Rated Movies',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                sectionTitle('Top Rated Movies'),
                 SizedBox(
-                  height: 220,
+                  height: 265,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.topRatedMovies.length,
@@ -240,6 +356,24 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }
           return SizedBox();
+        },
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: Colors.black,
+        selectedItemColor: Colors.white,
+        unselectedItemColor: Colors.grey,
+        type: BottomNavigationBarType.fixed,
+        items: [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Search'),
+          BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: 'My List'),
+        ],
+        onTap: (index) {
+          if (index == 1) {
+            Navigator.pushNamed(context, AppRoutes.search);
+          } else if (index == 2) {
+            Navigator.pushNamed(context, AppRoutes.watchlist);
+          }
         },
       ),
     );

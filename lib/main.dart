@@ -4,11 +4,18 @@ import 'package:netflix_clone/core/injection.dart';
 import 'package:netflix_clone/core/routes/app_routes.dart';
 import 'package:netflix_clone/features/movies/presentation/bloc/movie_bloc.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await dotenv.load(fileName: '.env');
+
   await Hive.initFlutter();
   await Hive.openBox('watchlist');
+
   final movieBloc = initDependencies();
+
   runApp(MyApp(movieBloc: movieBloc));
 }
 
