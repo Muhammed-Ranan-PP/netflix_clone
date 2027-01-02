@@ -156,66 +156,52 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        title: Text(
-          'NETFLIX',
-          style: TextStyle(
-            color: Colors.red,
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            onPressed: () async {
-              await Navigator.pushNamed(context, AppRoutes.search);
-              context.read<MovieBloc>().add(FetchPopularMovies());
-              context.read<MovieBloc>().add(FetchTrendingMovies());
-              context.read<MovieBloc>().add(FetchTopRatedMovies());
-            },
-            icon: Icon(Icons.search, color: Colors.white),
-          ),
-          IconButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    backgroundColor: Colors.grey.shade900,
-                    title: Text(
-                      'Profile',
-                      style: TextStyle(color: Colors.white),
-                    ),
-                    content: Text(
-                      'Welcome to Netflix!',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                    actions: [
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        child: Text(
-                          'Close',
-                          style: TextStyle(color: Colors.red),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              );
-            },
-            icon: Icon(Icons.person, color: Colors.white),
-          ),
-          IconButton(
-            onPressed: () {
-              Navigator.pushNamed(context, AppRoutes.watchlist);
-            },
-            icon: Icon(Icons.bookmark, color: Colors.white),
-          ),
-        ],
-      ),
+    appBar: AppBar(
+  backgroundColor: Colors.black,
+  centerTitle: true,
+  title: Text(
+    'NETFLIX',
+    style: TextStyle(
+      color: Colors.red,
+      fontSize: 26,
+      fontWeight: FontWeight.bold,
+    ),
+  ),
+  actions: [
+    IconButton(
+      onPressed: () {
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              backgroundColor: Colors.grey.shade900,
+              title: Text(
+                'Profile',
+                style: TextStyle(color: Colors.white),
+              ),
+              content: Text(
+                'Welcome to Netflix!',
+                style: TextStyle(color: Colors.white70),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    'Close',
+                    style: TextStyle(color: Colors.red),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+      icon: Icon(Icons.person, color: Colors.white),
+    ),
+  ],
+),
       body: BlocBuilder<MovieBloc, MovieState>(
         builder: (context, state) {
           if (state is MovieLoading) {
@@ -313,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 sectionTitle("Popular Movies"),
                 SizedBox(
-                  height: 265,
+                  height: 285,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.popularMovies.length,
@@ -325,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 sectionTitle('Trending Now'),
                 SizedBox(
-                  height: 265,
+                  height: 285,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.trendingMovies.length,
@@ -337,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 sectionTitle('Top Rated Movies'),
                 SizedBox(
-                  height: 265,
+                  height: 285,
                   child: ListView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.topRatedMovies.length,

@@ -82,11 +82,11 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: IconThemeData(color: Colors.white),
-        title: Text('Search Movies', style: TextStyle(color: Colors.white)),
-      ),
+   appBar: AppBar(
+  automaticallyImplyLeading: false,
+  backgroundColor: Colors.black,
+  title: Text('Search Movies', style: TextStyle(color: Colors.white)),
+),
       body: Column(
         children: [
           Padding(
@@ -174,6 +174,33 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: BottomNavigationBar(
+  backgroundColor: Colors.black,
+  selectedItemColor: Colors.red,
+  unselectedItemColor: Colors.grey,
+  currentIndex: 1,
+  onTap: (index) {
+    if (index == 0) {
+      Navigator.pop(context);
+    } else if (index == 2) {
+      Navigator.pushReplacementNamed(context, AppRoutes.watchlist);
+    }
+  },
+  items: [
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.search),
+      label: 'Search',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.bookmark),
+      label: 'My List',
+    ),
+  ],
+),
     );
   }
 }

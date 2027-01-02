@@ -13,10 +13,10 @@ class WatchlistScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        iconTheme: IconThemeData(color: Colors.white),
-        title: Text("My List", style: TextStyle(color: Colors.white)),
-      ),
+  automaticallyImplyLeading: false,
+  backgroundColor: Colors.black,
+  title: Text(' My List ', style: TextStyle(color: Colors.white)),
+),
       body: BlocBuilder<MovieBloc, MovieState>(
         builder: (context, state) {
           if (state is MovieLoaded) {
@@ -132,6 +132,33 @@ class WatchlistScreen extends StatelessWidget {
           return Center(child: CircularProgressIndicator());
         },
       ),
+      bottomNavigationBar: BottomNavigationBar(
+  backgroundColor: Colors.black,
+  selectedItemColor: Colors.red,
+  unselectedItemColor: Colors.grey,
+  currentIndex: 2,
+  onTap: (index) {
+    if (index == 0) {
+      Navigator.pop(context);
+    } else if (index == 1) {
+      Navigator.pushReplacementNamed(context, AppRoutes.search);
+    }
+  },
+  items: [
+    BottomNavigationBarItem(
+      icon: Icon(Icons.home),
+      label: 'Home',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.search),
+      label: 'Search',
+    ),
+    BottomNavigationBarItem(
+      icon: Icon(Icons.bookmark),
+      label: 'My List',
+    ),
+  ],
+),
     );
   }
 }

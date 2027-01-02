@@ -4,12 +4,14 @@ import 'package:netflix_clone/features/movies/presentation/bloc/screens/movie_de
 import 'package:netflix_clone/features/movies/domain/entities/movie.dart';
 import 'package:netflix_clone/features/movies/presentation/bloc/screens/watchlist_screen.dart';
 import 'package:netflix_clone/features/movies/presentation/bloc/screens/search_screen.dart';
+import 'package:netflix_clone/features/movies/presentation/bloc/screens/splash_screen.dart';
 
 class AppRoutes {
   static String home = '/';
   static String movieDetails = '/movieDetails';
   static String watchlist = '/watchList';
   static String search = '/search';
+  static String splash = '/splash';
 
   static Map<String, WidgetBuilder> routes = {
     home: (context) => HomeScreen(),
@@ -19,5 +21,6 @@ class AppRoutes {
     },
     watchlist: (context) => WatchlistScreen(),
     search: (context) => SearchScreen(),
+    splash: (context)=>SplashScreen(),
   };
 }

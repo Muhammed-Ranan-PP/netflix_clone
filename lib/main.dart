@@ -30,7 +30,7 @@ class MyApp extends StatelessWidget {
       create: (context) => movieBloc,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        initialRoute: AppRoutes.home,
+        initialRoute: AppRoutes.splash,
         routes: AppRoutes.routes,
       ),
     );
